@@ -1,0 +1,393 @@
+{
+  "info": {
+    "name": "Project Based 2 - Kelompok 1 - Putri (Integrasi Public API)",
+    "description": "Test case bagian Anggota 2: pencarian TMDB, detail TMDB, public API kedua (Open-Meteo), dan kegagalan API eksternal. Jalankan server dulu (node server-film.js) dengan TMDB_API_KEY yang valid. Variabel baseUrl bisa diubah di tab Variables. Header keamanan: x-api-key diisi dari variabel apiKey, dan Authorization: Bearer diisi dari variabel token (JWT hasil login). Isi kedua variabel dari environment Postman, jangan ditulis langsung di collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "tmdbId",
+      "value": "27205"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Pencarian TMDB",
+      "item": [
+        {
+          "name": "Cari film: inception",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/search?query=inception",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "inception"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Response berupa array tidak kosong\", () => { pm.expect(body).to.be.an(\"array\"); pm.expect(body.length).to.be.above(0); });",
+                  "pm.test(\"Item punya tmdbId, judul, dan ratingTMDB\", () => { pm.expect(body[0]).to.have.property(\"tmdbId\"); pm.expect(body[0]).to.have.property(\"judul\"); pm.expect(body[0]).to.have.property(\"ratingTMDB\"); });",
+                  "pm.test(\"Ada film berjudul Inception\", () => { pm.expect(body.some(f => f.judul === \"Inception\")).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cari film tanpa query (harus 400)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "search"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Ada pesan error\", () => pm.expect(body).to.have.property(\"error\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Detail TMDB",
+      "item": [
+        {
+          "name": "Detail film: Inception",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/{{tmdbId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "{{tmdbId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"tmdbId sesuai\", () => pm.expect(body.tmdbId).to.eql(Number(pm.collectionVariables.get(\"tmdbId\"))));",
+                  "pm.test(\"Ada genre (array) dan durasiMenit\", () => { pm.expect(body.genre).to.be.an(\"array\"); pm.expect(body).to.have.property(\"durasiMenit\"); });",
+                  "pm.test(\"Ada reviewLokal (array)\", () => pm.expect(body.reviewLokal).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail dengan id bukan angka (harus 400)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "abc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail dengan id tidak ada di TMDB (harus 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "999999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Public API kedua (Open-Meteo)",
+      "item": [
+        {
+          "name": "Cuaca kota: Palu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/weather?kota=Palu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "kota",
+                  "value": "Palu"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Sumber Open-Meteo\", () => pm.expect(body.sumber).to.eql(\"Open-Meteo\"));",
+                  "pm.test(\"Ada suhuC (angka), latitude, longitude\", () => { pm.expect(body.suhuC).to.be.a(\"number\"); pm.expect(body).to.have.property(\"latitude\"); pm.expect(body).to.have.property(\"longitude\"); });",
+                  "pm.test(\"Waktu respons di bawah 10 detik\", () => pm.expect(pm.response.responseTime).to.be.below(10000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cuaca tanpa parameter kota (harus 400)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/weather",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "weather"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Kegagalan API eksternal",
+      "item": [
+        {
+          "name": "Kota tidak ditemukan (harus 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/weather?kota=xyzxyzxyz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "weather"
+              ],
+              "query": [
+                {
+                  "key": "kota",
+                  "value": "xyzxyzxyz"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Pesan menyebut Open-Meteo\", () => pm.expect(body.error).to.include(\"Open-Meteo\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
