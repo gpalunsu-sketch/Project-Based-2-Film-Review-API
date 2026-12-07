@@ -7,7 +7,7 @@ Aplikasi konsol untuk mengelola review film dan mengambil informasi film melalui
 
 - Muhammad Ra'id Dzaky — F5512520042
 - Graselia Gaharu Palunsu — F5512520073
-- Putri Alma Rizki
+- Putri Alma Rizki — F5512520077
 
 
 ## Struktur proyek
