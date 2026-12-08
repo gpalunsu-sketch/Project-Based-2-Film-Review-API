@@ -1,0 +1,940 @@
+openapi: 3.0.3
+info:
+  title: Film Review API - bagian Anggota 1
+  version: 2.0.0
+servers:
+- url: http://localhost:3000
+security:
+- ApiKeyAuth: []
+  BearerAuth: []
+paths:
+  /reviews:
+    get:
+      tags:
+      - Review (lama)
+      summary: Daftar review
+      parameters:
+      - name: judulFilm
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewLama'
+    post:
+      tags:
+      - Review (lama)
+      summary: Tambah review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewLamaInput'
+      responses:
+        '201':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewLama'
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /reviews/{id}:
+    get:
+      tags:
+      - Review (lama)
+      summary: Detail review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewLama'
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Review (lama)
+      summary: Ubah review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewLamaInput'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewLama'
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Review (lama)
+      summary: Hapus review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Berhasil
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v1/films:
+    get:
+      tags:
+      - v1
+      summary: Daftar film
+      responses:
+        '200':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FilmV1'
+    post:
+      tags:
+      - v1
+      summary: Tambah film
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmInput'
+      responses:
+        '201':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmV1'
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+        '409':
+          description: Film sudah ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+  /v1/films/{id}:
+    get:
+      tags:
+      - v1
+      summary: Detail film beserta review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmV1Detail'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+  /v1/reviews:
+    get:
+      tags:
+      - v1
+      summary: Daftar review
+      parameters:
+      - name: judulFilm
+        in: query
+        schema:
+          type: string
+      - name: filmId
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewV1'
+    post:
+      tags:
+      - v1
+      summary: Tambah review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '201':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewV1'
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+  /v1/reviews/{id}:
+    get:
+      tags:
+      - v1
+      summary: Detail review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewV1'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+    put:
+      tags:
+      - v1
+      summary: Ubah review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '200':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewV1'
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+    delete:
+      tags:
+      - v1
+      summary: Hapus review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Berhasil
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Link:
+              $ref: '#/components/headers/Link'
+  /v2/films:
+    get:
+      tags:
+      - v2
+      summary: Daftar film
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FilmV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+                      total:
+                        type: integer
+    post:
+      tags:
+      - v2
+      summary: Tambah film
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmInput'
+      responses:
+        '201':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FilmV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+        '409':
+          description: Film sudah ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+  /v2/films/{id}:
+    get:
+      tags:
+      - v2
+      summary: Detail film beserta review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FilmV2Detail'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+  /v2/reviews:
+    get:
+      tags:
+      - v2
+      summary: Daftar review
+      parameters:
+      - name: judulFilm
+        in: query
+        schema:
+          type: string
+      - name: filmId
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReviewV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+                      total:
+                        type: integer
+    post:
+      tags:
+      - v2
+      summary: Tambah review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '201':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReviewV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+  /v2/reviews/{id}:
+    get:
+      tags:
+      - v2
+      summary: Detail review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReviewV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+    put:
+      tags:
+      - v2
+      summary: Ubah review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReviewV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+    delete:
+      tags:
+      - v2
+      summary: Hapus review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReviewV2'
+                  meta:
+                    type: object
+                    properties:
+                      version:
+                        type: string
+        '404':
+          description: Data tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorV2'
+  /graphql:
+    post:
+      tags:
+      - GraphQL
+      summary: Query dan mutation film/review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - query
+              properties:
+                query:
+                  type: string
+                variables:
+                  type: object
+            example:
+              query: '{ films { judul reviews { namaReviewer rating } } }'
+      responses:
+        '200':
+          description: Hasil GraphQL (kesalahan resolver ada di errors)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    nullable: true
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+        '400':
+          description: Body bukan JSON valid
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  headers:
+    Sunset:
+      description: Jadwal /v1 dihentikan
+      schema:
+        type: string
+      example: Wed, 30 Jun 2027 23:59:59 GMT
+    Link:
+      schema:
+        type: string
+      example: </v2>; rel="successor-version"
+  schemas:
+    ReviewLama:
+      type: object
+      properties:
+        id:
+          type: integer
+        judulFilm:
+          type: string
+        namaReviewer:
+          type: string
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        komentar:
+          type: string
+    ReviewV1:
+      type: object
+      properties:
+        id:
+          type: integer
+        filmId:
+          type: integer
+          nullable: true
+        judulFilm:
+          type: string
+        namaReviewer:
+          type: string
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        komentar:
+          type: string
+    ReviewV2:
+      type: object
+      properties:
+        id:
+          type: integer
+        film:
+          type: object
+          properties:
+            id:
+              type: integer
+              nullable: true
+            title:
+              type: string
+        reviewer:
+          type: object
+          properties:
+            name:
+              type: string
+        score:
+          type: object
+          properties:
+            value:
+              type: number
+              minimum: 0
+              maximum: 5
+            max:
+              type: integer
+        comment:
+          type: string
+    FilmV1:
+      type: object
+      properties:
+        id:
+          type: integer
+        judul:
+          type: string
+        tahun:
+          type: integer
+          nullable: true
+        genre:
+          type: string
+          nullable: true
+    FilmV2:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        year:
+          type: integer
+          nullable: true
+        genre:
+          type: string
+          nullable: true
+    FilmInput:
+      type: object
+      required:
+      - judul
+      properties:
+        judul:
+          type: string
+        tahun:
+          type: integer
+        genre:
+          type: string
+    ReviewLamaInput:
+      type: object
+      required:
+      - judulFilm
+      - namaReviewer
+      - rating
+      - komentar
+      properties:
+        judulFilm:
+          type: string
+        namaReviewer:
+          type: string
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        komentar:
+          type: string
+    ReviewInput:
+      type: object
+      required:
+      - namaReviewer
+      - rating
+      - komentar
+      properties:
+        filmId:
+          type: integer
+        judulFilm:
+          type: string
+        namaReviewer:
+          type: string
+        rating:
+          type: number
+          minimum: 0
+          maximum: 5
+        komentar:
+          type: string
+      description: 'Wajib salah satu: filmId atau judulFilm'
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    ErrorV2:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+            message:
+              type: string
+        meta:
+          type: object
+          properties:
+            version:
+              type: string
+    FilmV1Detail:
+      allOf:
+      - $ref: '#/components/schemas/FilmV1'
+      - type: object
+        properties:
+          reviews:
+            type: array
+            items:
+              $ref: '#/components/schemas/ReviewV1'
+    FilmV2Detail:
+      allOf:
+      - $ref: '#/components/schemas/FilmV2'
+      - type: object
+        properties:
+          reviews:
+            type: array
+            items:
+              $ref: '#/components/schemas/ReviewV2'

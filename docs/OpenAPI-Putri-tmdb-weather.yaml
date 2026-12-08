@@ -1,0 +1,345 @@
+openapi: 3.0.3
+info:
+  title: Sistem Review Film - Integrasi Public API (bagian Putri Alma Rizki)
+  version: 2.0.0
+  description: |
+    Dokumentasi endpoint milik server kelompok yang menjadi perantara ke dua public API:
+    TMDB (data film) dan Open-Meteo (cuaca). Endpoint ini milik server kelompok, bukan
+    endpoint TMDB atau Open-Meteo secara langsung. Path berada di luar versi (/v1 dan /v2)
+    dan tidak berubah.
+
+    Keamanan (API key + JWT, boleh diakses role user dan admin) mengikuti usulan Graselia
+    dan baru berlaku setelah branch keamanan di-merge ke main.
+servers:
+  - url: http://localhost:3000
+    description: Server lokal
+security:
+  - ApiKeyAuth: []
+    BearerAuth: []
+tags:
+  - name: TMDB
+    description: Data film dari TMDB (bahasa id-ID), dengan timeout 20 detik
+  - name: Cuaca
+    description: Data cuaca dari Open-Meteo, dengan timeout 10 detik
+paths:
+  /tmdb/search:
+    get:
+      tags: [TMDB]
+      summary: Cari film berdasarkan judul
+      operationId: cariFilmTMDB
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: Judul film yang dicari
+          schema:
+            type: string
+          example: inception
+      responses:
+        '200':
+          description: Daftar film hasil pencarian
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FilmPencarian'
+        '400':
+          description: Parameter query kosong atau tidak diisi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ExternalError'
+        '504':
+          $ref: '#/components/responses/ExternalTimeout'
+  /tmdb/popular:
+    get:
+      tags: [TMDB]
+      summary: Daftar film populer
+      operationId: filmPopulerTMDB
+      responses:
+        '200':
+          description: Daftar film populer dari TMDB
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FilmPencarian'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ExternalError'
+        '504':
+          $ref: '#/components/responses/ExternalTimeout'
+  /tmdb/movie/{id}:
+    get:
+      tags: [TMDB]
+      summary: Detail film beserta review lokal
+      description: |
+        Mengambil detail film dari TMDB, lalu menambahkan review lokal yang judul filmnya
+        sama (tanpa membedakan huruf besar/kecil).
+      operationId: detailFilmTMDB
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID film di TMDB (bilangan bulat)
+          schema:
+            type: integer
+          example: 27205
+      responses:
+        '200':
+          description: Detail film
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmDetail'
+        '400':
+          description: ID bukan bilangan bulat positif
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Film dengan ID tersebut tidak ada di TMDB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/ExternalError'
+        '504':
+          $ref: '#/components/responses/ExternalTimeout'
+  /weather:
+    get:
+      tags: [Cuaca]
+      summary: Cuaca saat ini untuk suatu kota
+      description: |
+        Server mencari koordinat kota lewat Open-Meteo Geocoding API, lalu mengambil
+        cuaca saat ini lewat Open-Meteo Forecast API.
+      operationId: cuacaKota
+      parameters:
+        - name: kota
+          in: query
+          required: true
+          description: Nama kota
+          schema:
+            type: string
+          example: Palu
+      responses:
+        '200':
+          description: Data cuaca kota
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cuaca'
+        '400':
+          description: Parameter kota tidak diisi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Kota tidak ditemukan di Open-Meteo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '502':
+          description: Gagal menghubungi Open-Meteo, Open-Meteo mengembalikan error, atau responsnya bukan JSON yang valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: Permintaan ke Open-Meteo melewati batas waktu 10 detik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: API key atau JWT tidak ada, tidak valid, atau sudah kedaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    MethodNotAllowed:
+      description: Method selain GET tidak didukung
+      headers:
+        Allow:
+          description: Method yang diizinkan
+          schema:
+            type: string
+            example: GET
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Kesalahan server, termasuk API key TMDB tidak diatur atau tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ExternalError:
+      description: Gagal menghubungi TMDB atau TMDB mengembalikan error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ExternalTimeout:
+      description: Permintaan ke TMDB melewati batas waktu 20 detik
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Pesan kesalahan
+    FilmPencarian:
+      type: object
+      properties:
+        tmdbId:
+          type: integer
+        judul:
+          type: string
+        tanggalRilis:
+          type: string
+          nullable: true
+        ratingTMDB:
+          type: number
+        sinopsis:
+          type: string
+        poster:
+          type: string
+          nullable: true
+          description: URL poster, atau null jika tidak ada
+        judulAsli:
+          type: string
+          nullable: true
+        jumlahReviewLokal:
+          type: integer
+          description: Selalu 0 pada hasil pencarian dan daftar populer
+        rataRataRatingLokal:
+          type: number
+          nullable: true
+          description: Selalu null pada hasil pencarian dan daftar populer
+    FilmDetail:
+      type: object
+      properties:
+        tmdbId:
+          type: integer
+        judul:
+          type: string
+        tanggalRilis:
+          type: string
+          nullable: true
+        ratingTMDB:
+          type: number
+        sinopsis:
+          type: string
+        poster:
+          type: string
+          nullable: true
+        genre:
+          type: array
+          items:
+            type: string
+        durasiMenit:
+          type: integer
+          nullable: true
+        jumlahReviewLokal:
+          type: integer
+        rataRataRatingLokal:
+          type: number
+          nullable: true
+          description: Rata-rata rating review lokal (1 desimal), null jika belum ada review
+        reviewLokal:
+          type: array
+          description: Review lokal dengan judul film yang sama
+          items:
+            $ref: '#/components/schemas/ReviewLokal'
+    ReviewLokal:
+      type: object
+      properties:
+        id:
+          type: integer
+        judulFilm:
+          type: string
+        namaReviewer:
+          type: string
+        rating:
+          type: number
+        komentar:
+          type: string
+    Cuaca:
+      type: object
+      description: Data cuaca saat ini dari Open-Meteo
+      properties:
+        kota:
+          type: string
+          description: Nama kota hasil pencarian Open-Meteo Geocoding
+        negara:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        waktu:
+          type: string
+          nullable: true
+          description: Waktu pengukuran dari Open-Meteo
+        suhuC:
+          type: number
+          nullable: true
+          description: Suhu dalam derajat Celsius
+        kecepatanAnginKmJam:
+          type: number
+          nullable: true
+          description: Kecepatan angin dalam km/jam
+        kodeCuaca:
+          type: integer
+          nullable: true
+          description: Kode cuaca WMO dari Open-Meteo
+        sumber:
+          type: string
+          example: Open-Meteo

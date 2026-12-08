@@ -1,8 +1,44 @@
 const http = require('http');
 const readline = require('readline');
 
+require('dotenv').config();
+
+const API_KEY = process.env.API_KEY;
+let tokenJWT = null;
+
 const HOST = 'localhost';
 const PORT = 3000;
+
+async function loginClient() {
+    console.log('\n=== LOGIN SISTEM REVIEW FILM ===');
+
+    const username = await tanya('Masukkan username: ');
+    const password = await tanya('Masukkan password: ');
+
+    if (!username.trim() || !password.trim()) {
+        console.log('Username dan password wajib diisi.');
+        return;
+    }
+
+    try {
+        const hasil = await kirimRequest('POST', '/login', {
+            username: username.trim(),
+            password: password
+        });
+
+        console.log('Status HTTP:', hasil.statusCode);
+
+        if (hasil.statusCode === 200) {
+            tokenJWT = hasil.data.token;
+            console.log('Login berhasil!');
+            console.log('JWT berhasil disimpan pada client.');
+        } else {
+            tampilkanKesalahanHTTP(hasil.statusCode, hasil.data);
+        }
+    } catch (error) {
+        console.log('\nTerjadi kesalahan:', error.message);
+    }
+}
 
 function tampilkanMenu() {
     console.log('\n========================================');
@@ -17,6 +53,9 @@ function tampilkanMenu() {
     console.log('6. Menghapus Review Film');
     console.log('7. Mencari Film melalui TMDB API');
     console.log('8. Menampilkan Detail Film dari TMDB API');
+    console.log('9. Login');
+    console.log('10. Menampilkan Film Populer dari TMDB API');
+    console.log('11. Menampilkan Cuaca Berdasarkan Kota (Open-Meteo)');
     console.log('0. Keluar');
     console.log('========================================');
 }
@@ -28,8 +67,14 @@ function kirimRequest(method, endpoint, data = null) {
             port: PORT,
             path: endpoint,
             method: method,
-            headers: {}
+            headers: {
+                'x-api-key': API_KEY
+            }
         };
+
+        if (tokenJWT) {
+            options.headers['Authorization'] = `Bearer ${tokenJWT}`;
+        }
 
         let body = '';
 
@@ -122,7 +167,7 @@ async function menuUtama() {
     while (berjalan) {
         tampilkanMenu();
 
-        const pilihan = await tanya('Pilih menu (0-8): ');
+        const pilihan = await tanya('Pilih menu (0-9): ');
 
         switch (pilihan) {
             case '1':
@@ -465,6 +510,70 @@ async function menuUtama() {
                     console.log('\nTerjadi kesalahan:', error.message);
                 }
                 break;
+            
+            case '9':
+                await loginClient();
+                break;
+
+            
+            case '10':
+                try {
+                    console.log('\n=== FILM POPULER DARI TMDB API ===');
+
+                    const hasil = await kirimRequest(
+                        'GET',
+                        '/tmdb/popular'
+                    );
+
+                    console.log('\n=== DAFTAR FILM POPULER ===');
+                    console.log('Status HTTP:', hasil.statusCode);
+
+                    if (hasil.statusCode === 200) {
+                        console.log(JSON.stringify(hasil.data, null, 2));
+                    } else {
+                        tampilkanKesalahanHTTP(
+                            hasil.statusCode,
+                            hasil.data
+                        );
+                    }
+                } catch (error) {
+                    console.log('\nTerjadi kesalahan:', error.message);
+                }
+                break;
+
+            case '11':
+                try {
+                    console.log('\n=== INFORMASI CUACA OPEN-METEO ===');
+
+                    const kota = await tanya(
+                        'Masukkan nama kota (contoh: Palu): '
+                    );
+
+                    if (!kota.trim()) {
+                        console.log('Nama kota tidak boleh kosong.');
+                        break;
+                    }
+
+                    const endpoint =
+                        '/weather?kota=' + encodeURIComponent(kota.trim());
+
+                    const hasil = await kirimRequest('GET', endpoint);
+
+                    console.log('\n=== HASIL INFORMASI CUACA ===');
+                    console.log('Status HTTP:', hasil.statusCode);
+
+                    if (hasil.statusCode === 200) {
+                        console.log(JSON.stringify(hasil.data, null, 2));
+                    } else {
+                        tampilkanKesalahanHTTP(
+                            hasil.statusCode,
+                            hasil.data
+                        );
+                    }
+                } catch (error) {
+                    console.log('\nTerjadi kesalahan:', error.message);
+                }
+                break;
 
             case '0':
                 console.log('\nTerima kasih telah menggunakan Sistem Review Film.');
@@ -472,7 +581,7 @@ async function menuUtama() {
                 break;
 
             default:
-                console.log('\nPilihan tidak valid. Silakan pilih angka 0-8.');
+                console.log('\nPilihan tidak valid. Silakan pilih angka 0-11.');
         }
     }
 
