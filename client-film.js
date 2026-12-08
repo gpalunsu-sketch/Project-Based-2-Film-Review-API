@@ -53,9 +53,8 @@ function tampilkanMenu() {
     console.log('6. Menghapus Review Film');
     console.log('7. Mencari Film melalui TMDB API');
     console.log('8. Menampilkan Detail Film dari TMDB API');
-    console.log('9. Login');
-    console.log('10. Menampilkan Film Populer dari TMDB API');
-    console.log('11. Menampilkan Cuaca Berdasarkan Kota (Open-Meteo)');
+    console.log('9. Menampilkan Film Populer dari TMDB API');
+    console.log('10. Menampilkan Cuaca Berdasarkan Kota (Open-Meteo)');
     console.log('0. Keluar');
     console.log('========================================');
 }
@@ -161,13 +160,29 @@ function tanya(pertanyaan) {
     });
 }
 
+async function menuLogin() {
+    while (!tokenJWT) {
+        console.log('\n========================================');
+        console.log('          LOGIN SISTEM REVIEW FILM');
+        console.log('========================================');
+
+        await loginClient();
+
+        if (!tokenJWT) {
+            console.log('\nLogin gagal. Silakan login kembali.');
+        }
+    }
+
+    console.log('\nLogin berhasil. Selamat datang!');
+}
+
 async function menuUtama() {
     let berjalan = true;
 
     while (berjalan) {
         tampilkanMenu();
 
-        const pilihan = await tanya('Pilih menu (0-9): ');
+        const pilihan = await tanya('Pilih menu (0-10): ');
 
         switch (pilihan) {
             case '1':
@@ -512,11 +527,6 @@ async function menuUtama() {
                 break;
             
             case '9':
-                await loginClient();
-                break;
-
-            
-            case '10':
                 try {
                     console.log('\n=== FILM POPULER DARI TMDB API ===');
 
@@ -541,7 +551,7 @@ async function menuUtama() {
                 }
                 break;
 
-            case '11':
+            case '10':
                 try {
                     console.log('\n=== INFORMASI CUACA OPEN-METEO ===');
 
@@ -581,11 +591,16 @@ async function menuUtama() {
                 break;
 
             default:
-                console.log('\nPilihan tidak valid. Silakan pilih angka 0-11.');
+                console.log('\nPilihan tidak valid. Silakan pilih angka 0-10.');
         }
     }
 
     rl.close();
 }
 
-menuUtama();
+async function mulaiClient() {
+    await menuLogin();
+    await menuUtama();
+}
+
+mulaiClient();
